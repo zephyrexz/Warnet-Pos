@@ -77,19 +77,30 @@ export default function BillingClient({
     setLoading(true)
     
     try {
+      console.log('Fetching active session for computer:', computer.id)
+      
       // Fetch active session
       const session = await getActiveSessionByComputerId(computer.id)
       
+      console.log('Active session:', session)
+      
       if (!session) {
         toast.error('Tidak ada sesi aktif untuk komputer ini')
+        setLoading(false)
         return
       }
 
+      console.log('Calculating billing for session:', session.id)
+      
       // Calculate billing amount
       const amount = await calculateBillingAmount(session.id)
+      
+      console.log('Billing amount:', amount)
+      
       setBillingAmount({ ...amount, sessionId: session.id })
       setOpenEnd(true)
     } catch (error: any) {
+      console.error('End click error:', error)
       toast.error(error.message || 'Terjadi kesalahan')
     } finally {
       setLoading(false)
