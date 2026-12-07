@@ -13,6 +13,12 @@ type Computer = {
   name: string
   status: string
   hourly_rate: number
+  activeSession?: {
+    id: string
+    started_at: string
+    hourly_rate: number
+    planned_end_at?: string
+  }
 }
 
 type BillingPlan = {

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Monitor, Play, Square, Clock } from "lucide-react"
 import { startSession, endSession, calculateBillingAmount, getActiveSessionByComputerId } from '@/lib/actions/billing'
 import { endComputerSession } from '@/lib/actions/end-session'
+import { SessionTimer } from './session-timer'
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
 import {
@@ -32,6 +33,12 @@ type Computer = {
   name: string
   status: string
   hourly_rate: number
+  activeSession?: {
+    id: string
+    started_at: string
+    hourly_rate: number
+    planned_end_at?: string
+  }
 }
 
 type BillingPlan = {
@@ -78,7 +85,9 @@ export default function BillingClient({
     setLoading(true)
     
     try {
+      console.log('Ending session for computer:', computer.id)
       const result = await endComputerSession(computer.id)
+      console.log('End session result:', result)
       
       if (!result.success) {
         toast.error(result.error || 'Terjadi kesalahan')
@@ -87,12 +96,14 @@ export default function BillingClient({
       }
 
       // Show billing in dialog
-      setBillingAmount(result.billing)
+      console.log('Setting billing amount:', result.billing)
+      setBillingAmount(result.billing || {})
       setOpenEnd(true)
       setLoading(false)
+      toast.success('Sesi diakhiri')
     } catch (error: any) {
       console.error('End session error:', error)
-      toast.error('Terjadi kesalahan')
+      toast.error('Terjadi kesalahan: ' + error.message)
       setLoading(false)
     }
   }
@@ -161,6 +172,13 @@ export default function BillingClient({
           ) : (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {activeComputers.map(comp => {
+                const session = comp.activeSession
+                const startTime = session ? new Date(session.started_at).getTime() : Date.now()
+                const duration = Math.floor((Date.now() - startTime) / 60000) // minutes
+                const estimatedCost = session 
+                  ? Math.ceil((duration / 60) * Number(session.hourly_rate))
+                  : 0
+
                 return (
                   <div key={comp.id} className="border rounded-lg p-4 space-y-3">
                     <div className="flex items-start justify-between">
@@ -173,22 +191,40 @@ export default function BillingClient({
                       </Badge>
                     </div>
 
-                    <div className="space-y-1 text-sm">
-                      <p className="text-muted-foreground">Pengguna</p>
-                      <p className="font-medium">Walk-in</p>
-                    </div>
+                    {session && (
+                      <div className="space-y-1">
+                        <p className="text-xs text-muted-foreground">Waktu Berjalan</p>
+                        <SessionTimer 
+                          startedAt={session.started_at}
+                          plannedDurationMinutes={session.planned_end_at ? 
+                            Math.floor((new Date(session.planned_end_at).getTime() - new Date(session.started_at).getTime()) / 60000) : 
+                            undefined
+                          }
+                        />
+                      </div>
+                    )}
 
                     <div className="space-y-1 text-sm">
                       <p className="text-muted-foreground">Tarif</p>
-                      <p className="font-medium">
+                      <p className="font-medium" suppressHydrationWarning>
                         Rp {Number(comp.hourly_rate).toLocaleString('id-ID')}/jam
                       </p>
                     </div>
+
+                    {session && (
+                      <div className="space-y-1 text-sm bg-blue-50 p-2 rounded">
+                        <p className="text-muted-foreground">Estimasi Biaya</p>
+                        <p className="font-bold text-blue-600" suppressHydrationWarning>
+                          Rp {estimatedCost.toLocaleString('id-ID')}
+                        </p>
+                      </div>
+                    )}
 
                     <Button 
                       onClick={() => handleEndClick(comp)}
                       className="w-full"
                       variant="destructive"
+                      disabled={loading}
                     >
                       <Square className="h-4 w-4 mr-2" />
                       Akhiri Sesi
