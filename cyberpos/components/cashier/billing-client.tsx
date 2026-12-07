@@ -270,12 +270,29 @@ export default function BillingClient({
 
             {!selectedPlan && (
               <div className="space-y-2">
-                <Label>Durasi (menit) - Opsional</Label>
+                <Label>Durasi</Label>
+                <Select value={customDuration.toString()} onValueChange={(v) => setCustomDuration(Number(v))}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Pilih durasi" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="0">Postpaid (bayar sesuai pemakaian)</SelectItem>
+                    <SelectItem value="60">1 Jam</SelectItem>
+                    <SelectItem value="120">2 Jam</SelectItem>
+                    <SelectItem value="180">3 Jam</SelectItem>
+                    <SelectItem value="240">4 Jam</SelectItem>
+                    <SelectItem value="300">5 Jam</SelectItem>
+                    <SelectItem value="360">6 Jam</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  Atau masukkan manual (dalam menit):
+                </p>
                 <Input
                   type="number"
                   value={customDuration || ''}
                   onChange={(e) => setCustomDuration(Number(e.target.value))}
-                  placeholder="Kosongkan untuk postpaid"
+                  placeholder="Menit (kosongkan untuk postpaid)"
                   min="0"
                 />
               </div>
