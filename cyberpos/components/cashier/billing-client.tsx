@@ -389,11 +389,11 @@ export default function BillingClient({
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Durasi</span>
-                  <span className="font-medium" suppressHydrationWarning>{formatDuration(billingAmount.duration_minutes)}</span>
+                  <span className="font-medium" suppressHydrationWarning>{formatDuration(billingAmount.durationMinutes)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Tarif</span>
-                  <span className="font-medium" suppressHydrationWarning>Rp {billingAmount.hourly_rate.toLocaleString('id-ID')}/jam</span>
+                  <span className="font-medium" suppressHydrationWarning>Rp {billingAmount.hourlyRate.toLocaleString('id-ID')}/jam</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Subtotal</span>
@@ -401,7 +401,7 @@ export default function BillingClient({
                 </div>
                 {billingAmount.discount > 0 && (
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Diskon ({billingAmount.discount_percent}%)</span>
+                    <span className="text-muted-foreground">Diskon</span>
                     <span className="font-medium text-green-600" suppressHydrationWarning>
                       - Rp {Math.round(billingAmount.discount).toLocaleString('id-ID')}
                     </span>
