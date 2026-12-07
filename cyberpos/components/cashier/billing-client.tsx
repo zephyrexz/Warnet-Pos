@@ -73,10 +73,10 @@ export default function BillingClient({
   }
 
   const handleEndClick = async (computer: Computer) => {
-    setSelectedComputer(computer)
-    setLoading(true)
-    
     try {
+      setSelectedComputer(computer)
+      setLoading(true)
+      
       console.log('Fetching active session for computer:', computer.id)
       
       // Fetch active session
@@ -100,7 +100,11 @@ export default function BillingClient({
       setBillingAmount({ ...amount, sessionId: session.id })
       setOpenEnd(true)
     } catch (error: any) {
-      console.error('End click error:', error)
+      console.error('End click error details:', {
+        message: error.message,
+        stack: error.stack,
+        error
+      })
       toast.error(error.message || 'Terjadi kesalahan')
     } finally {
       setLoading(false)
@@ -246,7 +250,7 @@ export default function BillingClient({
 
                   <div className="text-sm">
                     <p className="text-muted-foreground">Tarif</p>
-                    <p className="font-medium">
+                    <p className="font-medium" suppressHydrationWarning>
                       Rp {Number(comp.hourly_rate).toLocaleString('id-ID')}/jam
                     </p>
                   </div>
@@ -297,7 +301,9 @@ export default function BillingClient({
                   <SelectItem value="custom">⏱️ Custom - Tentukan Durasi</SelectItem>
                   {plans.map(plan => (
                     <SelectItem key={plan.id} value={plan.id}>
-                      📦 {plan.name} - {plan.duration_minutes ? `${plan.duration_minutes} menit` : 'Unlimited'} - Rp {Number(plan.price).toLocaleString('id-ID')}
+                      <span suppressHydrationWarning>
+                        📦 {plan.name} - {plan.duration_minutes ? `${plan.duration_minutes} menit` : 'Unlimited'} - Rp {Number(plan.price).toLocaleString('id-ID')}
+                      </span>
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -332,7 +338,7 @@ export default function BillingClient({
                   placeholder="Durasi dalam menit"
                   min="1"
                 />
-                <p className="text-xs text-blue-600">
+                <p className="text-xs text-blue-600" suppressHydrationWarning>
                   Estimasi biaya: Rp {Math.ceil((customDuration / 60) * (selectedComputer?.hourly_rate || 0)).toLocaleString('id-ID')}
                 </p>
               </div>
@@ -340,7 +346,7 @@ export default function BillingClient({
 
             <div className="bg-gray-50 p-3 rounded space-y-1">
               <p className="text-sm text-muted-foreground">Tarif Per Jam</p>
-              <p className="font-bold text-lg">
+              <p className="font-bold text-lg" suppressHydrationWarning>
                 Rp {Number(selectedComputer?.hourly_rate || 0).toLocaleString('id-ID')}
               </p>
             </div>
