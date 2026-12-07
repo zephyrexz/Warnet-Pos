@@ -252,32 +252,44 @@ export default function BillingClient({
 
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label>Paket Billing (Opsional)</Label>
-              <Select value={selectedPlan} onValueChange={setSelectedPlan}>
+              <Label>Mode Billing</Label>
+              <Select value={selectedPlan || 'custom'} onValueChange={(v) => {
+                if (v === 'custom') {
+                  setSelectedPlan('')
+                } else if (v === 'postpaid') {
+                  setSelectedPlan('')
+                  setCustomDuration(0)
+                } else {
+                  setSelectedPlan(v)
+                  setCustomDuration(0)
+                }
+              }}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Pilih paket atau atur manual" />
+                  <SelectValue placeholder="Pilih mode billing" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">Tanpa Paket</SelectItem>
+                  <SelectItem value="postpaid">💰 Postpaid - Bayar Sesuai Pemakaian</SelectItem>
+                  <SelectItem value="custom">⏱️ Custom - Tentukan Durasi</SelectItem>
                   {plans.map(plan => (
                     <SelectItem key={plan.id} value={plan.id}>
-                      {plan.name} - {plan.duration_minutes ? `${plan.duration_minutes} menit` : 'Postpaid'} - Rp {Number(plan.price).toLocaleString('id-ID')}
+                      📦 {plan.name} - {plan.duration_minutes ? `${plan.duration_minutes} menit` : 'Unlimited'} - Rp {Number(plan.price).toLocaleString('id-ID')}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
 
-            {!selectedPlan && (
+            {!selectedPlan && customDuration !== 0 && (
               <div className="space-y-2">
-                <Label>Durasi</Label>
+                <Label>Durasi Custom</Label>
                 <Select value={customDuration.toString()} onValueChange={(v) => setCustomDuration(Number(v))}>
                   <SelectTrigger>
                     <SelectValue placeholder="Pilih durasi" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="0">Postpaid (bayar sesuai pemakaian)</SelectItem>
+                    <SelectItem value="30">30 Menit</SelectItem>
                     <SelectItem value="60">1 Jam</SelectItem>
+                    <SelectItem value="90">1.5 Jam</SelectItem>
                     <SelectItem value="120">2 Jam</SelectItem>
                     <SelectItem value="180">3 Jam</SelectItem>
                     <SelectItem value="240">4 Jam</SelectItem>
@@ -286,15 +298,18 @@ export default function BillingClient({
                   </SelectContent>
                 </Select>
                 <p className="text-xs text-muted-foreground">
-                  Atau masukkan manual (dalam menit):
+                  Atau masukkan manual:
                 </p>
                 <Input
                   type="number"
                   value={customDuration || ''}
                   onChange={(e) => setCustomDuration(Number(e.target.value))}
-                  placeholder="Menit (kosongkan untuk postpaid)"
-                  min="0"
+                  placeholder="Durasi dalam menit"
+                  min="1"
                 />
+                <p className="text-xs text-blue-600">
+                  Estimasi biaya: Rp {Math.ceil((customDuration / 60) * (selectedComputer?.hourly_rate || 0)).toLocaleString('id-ID')}
+                </p>
               </div>
             )}
 
