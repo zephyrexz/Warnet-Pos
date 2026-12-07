@@ -358,20 +358,20 @@ export default function BillingClient({
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Durasi</span>
-                  <span className="font-medium">{formatDuration(billingAmount.duration_minutes)}</span>
+                  <span className="font-medium" suppressHydrationWarning>{formatDuration(billingAmount.duration_minutes)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Tarif</span>
-                  <span className="font-medium">Rp {billingAmount.hourly_rate.toLocaleString('id-ID')}/jam</span>
+                  <span className="font-medium" suppressHydrationWarning>Rp {billingAmount.hourly_rate.toLocaleString('id-ID')}/jam</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Subtotal</span>
-                  <span className="font-medium">Rp {Math.round(billingAmount.subtotal).toLocaleString('id-ID')}</span>
+                  <span className="font-medium" suppressHydrationWarning>Rp {Math.round(billingAmount.subtotal).toLocaleString('id-ID')}</span>
                 </div>
                 {billingAmount.discount > 0 && (
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Diskon ({billingAmount.discount_percent}%)</span>
-                    <span className="font-medium text-green-600">
+                    <span className="font-medium text-green-600" suppressHydrationWarning>
                       - Rp {Math.round(billingAmount.discount).toLocaleString('id-ID')}
                     </span>
                   </div>
@@ -381,7 +381,7 @@ export default function BillingClient({
               <div className="pt-4 border-t">
                 <div className="flex justify-between items-center">
                   <span className="font-bold text-lg">Total</span>
-                  <span className="font-bold text-2xl text-blue-600">
+                  <span className="font-bold text-2xl text-blue-600" suppressHydrationWarning>
                     Rp {billingAmount.total.toLocaleString('id-ID')}
                   </span>
                 </div>
