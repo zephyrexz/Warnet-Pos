@@ -1,11 +1,6 @@
 import { requireRole } from "@/lib/auth-helpers"
 import { createClient } from "@/lib/supabase/server"
-import dynamic from 'next/dynamic'
-
-const BillingClient = dynamic(() => import("@/components/cashier/billing-client"), {
-  ssr: false,
-  loading: () => <div className="p-6 text-center">Loading...</div>
-})
+import BillingPageWrapper from "@/components/cashier/billing-wrapper"
 
 export default async function BillingPage() {
   await requireRole(['CASHIER', 'OWNER', 'ADMIN'])
@@ -27,7 +22,7 @@ export default async function BillingPage() {
   ])
 
   return (
-    <BillingClient 
+    <BillingPageWrapper 
       computers={computersResult.data || []} 
       plans={plansResult.data || []}
     />
