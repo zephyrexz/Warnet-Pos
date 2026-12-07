@@ -1,26 +1,18 @@
+import { requireRole } from "@/lib/auth-helpers"
 import { createClient } from "@/lib/supabase/server"
-import { redirect } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Computer } from "lucide-react"
 
 export default async function ComputersPage() {
+  await requireRole(['CASHIER', 'OWNER', 'ADMIN'])
   const supabase = await createClient()
-  
-  const { data: { user }, error: authError } = await supabase.auth.getUser()
-  if (authError || !user) redirect('/login')
 
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
-  if (profile?.role !== 'CASHIER') redirect('/login')
-
-  // ponytail: removed join to computer_sessions - add back when sessions policy fixed
-  const { data: computers, error } = await supabase
+  const { data: computers } = await supabase
     .from('computers')
     .select('*')
     .eq('is_active', true)
     .order('code', { ascending: true })
-  
-  console.log('Computers query:', { computers, error })
 
   const statusColors: Record<string, string> = {
     AVAILABLE: 'bg-green-100 text-green-800',
