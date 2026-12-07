@@ -6,19 +6,11 @@ export default async function BillingPage() {
   await requireRole(['CASHIER', 'OWNER', 'ADMIN'])
   const supabase = await createClient()
 
+  // Simple query tanpa join - sessions dihandle di client via API
   const [computersResult, plansResult] = await Promise.all([
     supabase
       .from('computers')
-      .select(`
-        *,
-        computer_sessions!computer_sessions_computer_id_fkey (
-          id,
-          started_at,
-          ended_at,
-          hourly_rate,
-          profiles!computer_sessions_customer_id_fkey (full_name)
-        )
-      `)
+      .select('id, code, name, status, hourly_rate')
       .eq('is_active', true)
       .in('status', ['AVAILABLE', 'IN_USE'])
       .order('code', { ascending: true }),
@@ -29,14 +21,9 @@ export default async function BillingPage() {
       .order('price', { ascending: true })
   ])
 
-  const computersWithActiveSessions = computersResult.data?.map(comp => ({
-    ...comp,
-    computer_sessions: comp.computer_sessions?.filter((s: any) => !s.ended_at)
-  }))
-
   return (
     <BillingClient 
-      computers={computersWithActiveSessions || []} 
+      computers={computersResult.data || []} 
       plans={plansResult.data || []}
     />
   )

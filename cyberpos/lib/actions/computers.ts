@@ -23,6 +23,25 @@ export async function getComputersData() {
   return { computers: computers || [], error: null }
 }
 
+// Admin function - with more details
+export async function getAdminComputers() {
+  await requireRole(['OWNER', 'ADMIN'])
+  const supabase = await createClient()
+
+  const { data: computers, error } = await supabase
+    .from('computers')
+    .select('*')
+    .eq('is_active', true)
+    .order('code', { ascending: true })
+
+  if (error) {
+    console.error('Admin computers query error:', error)
+    throw new Error(error.message)
+  }
+
+  return computers || []
+}
+
 // Admin functions
 export async function createComputer(data: {
   code: string
