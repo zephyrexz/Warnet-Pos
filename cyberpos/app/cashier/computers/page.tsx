@@ -67,7 +67,6 @@ export default async function ComputersPage() {
                 </div>
               ))}
             </div>
-            </div>
           )}
         </CardContent>
       </Card>
