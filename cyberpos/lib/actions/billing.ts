@@ -255,3 +255,23 @@ export async function getActiveSessions() {
   if (error) throw new Error(error.message)
   return data
 }
+
+export async function getActiveSessionByComputerId(computer_id: string) {
+  const supabase = await createClient()
+  
+  const { data, error } = await supabase
+    .from('computer_sessions')
+    .select(`
+      *,
+      profiles!computer_sessions_customer_id_fkey (full_name)
+    `)
+    .eq('computer_id', computer_id)
+    .is('ended_at', null)
+    .single()
+
+  if (error) {
+    if (error.code === 'PGRST116') return null // No active session
+    throw new Error(error.message)
+  }
+  return data
+}

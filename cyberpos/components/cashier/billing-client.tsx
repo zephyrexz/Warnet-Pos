@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Monitor, Play, Square, Clock } from "lucide-react"
-import { startSession, endSession, calculateBillingAmount } from '@/lib/actions/billing'
+import { startSession, endSession, calculateBillingAmount, getActiveSessionByComputerId } from '@/lib/actions/billing'
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
 import {
@@ -73,17 +73,26 @@ export default function BillingClient({
   }
 
   const handleEndClick = async (computer: Computer) => {
-    // Computer dengan status IN_USE pasti punya session aktif
     setSelectedComputer(computer)
+    setLoading(true)
     
     try {
-      // Fetch session ID via API atau assume ada
-      // ponytail: Need API to get active session by computer_id
-      toast.info('Menghitung biaya...')
+      // Fetch active session
+      const session = await getActiveSessionByComputerId(computer.id)
+      
+      if (!session) {
+        toast.error('Tidak ada sesi aktif untuk komputer ini')
+        return
+      }
+
+      // Calculate billing amount
+      const amount = await calculateBillingAmount(session.id)
+      setBillingAmount({ ...amount, sessionId: session.id })
       setOpenEnd(true)
-      setBillingAmount({ total: 0, duration: 0 }) // placeholder
     } catch (error: any) {
-      toast.error(error.message)
+      toast.error(error.message || 'Terjadi kesalahan')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -115,15 +124,16 @@ export default function BillingClient({
   }
 
   const handleEndSession = async () => {
-    if (!selectedComputer) return
+    if (!selectedComputer || !billingAmount?.sessionId) return
 
     setLoading(true)
 
     try {
-      // ponytail: Need to get session ID first, for now use computer status
-      toast.warning('Feature in progress - need session tracking')
+      await endSession(billingAmount.sessionId)
+      toast.success('Sesi berhasil diakhiri')
       setOpenEnd(false)
       setBillingAmount(null)
+      router.refresh()
     } catch (error: any) {
       toast.error(error.message || 'Terjadi kesalahan')
     } finally {
