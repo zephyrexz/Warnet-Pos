@@ -52,6 +52,7 @@ export default function BillingClient({
   const [openStart, setOpenStart] = useState(false)
   const [openEnd, setOpenEnd] = useState(false)
   const [selectedComputer, setSelectedComputer] = useState<Computer | null>(null)
+  const [billingMode, setBillingMode] = useState<string>('postpaid')
   const [selectedPlan, setSelectedPlan] = useState<string>('')
   const [customDuration, setCustomDuration] = useState<number>(0)
   const [loading, setLoading] = useState(false)
@@ -253,13 +254,16 @@ export default function BillingClient({
           <div className="space-y-4 py-4">
             <div className="space-y-2">
               <Label>Mode Billing</Label>
-              <Select value={selectedPlan || 'custom'} onValueChange={(v) => {
-                if (v === 'custom') {
-                  setSelectedPlan('')
-                } else if (v === 'postpaid') {
+              <Select value={billingMode} onValueChange={(v) => {
+                setBillingMode(v)
+                if (v === 'postpaid') {
                   setSelectedPlan('')
                   setCustomDuration(0)
+                } else if (v === 'custom') {
+                  setSelectedPlan('')
+                  setCustomDuration(60) // default 1 jam
                 } else {
+                  // paket dipilih
                   setSelectedPlan(v)
                   setCustomDuration(0)
                 }
@@ -279,7 +283,7 @@ export default function BillingClient({
               </Select>
             </div>
 
-            {!selectedPlan && customDuration !== 0 && (
+            {billingMode === 'custom' && (
               <div className="space-y-2">
                 <Label>Durasi Custom</Label>
                 <Select value={customDuration.toString()} onValueChange={(v) => setCustomDuration(Number(v))}>
