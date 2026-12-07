@@ -1,18 +1,10 @@
-import { requireRole } from "@/lib/auth-helpers"
-import { createClient } from "@/lib/supabase/server"
+import { getComputersData } from "@/lib/actions/computers"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Computer } from "lucide-react"
 
 export default async function ComputersPage() {
-  await requireRole(['CASHIER', 'OWNER', 'ADMIN'])
-  const supabase = await createClient()
-
-  const { data: computers } = await supabase
-    .from('computers')
-    .select('*')
-    .eq('is_active', true)
-    .order('code', { ascending: true })
+  const { computers, error } = await getComputersData()
 
   const statusColors: Record<string, string> = {
     AVAILABLE: 'bg-green-100 text-green-800',
@@ -29,36 +21,56 @@ export default async function ComputersPage() {
         <p className="text-muted-foreground mt-1">Monitor dan kelola billing komputer</p>
       </div>
 
+      {error && (
+        <Card className="border-red-200 bg-red-50">
+          <CardContent className="pt-6">
+            <p className="text-sm text-red-600">Error: {error}</p>
+          </CardContent>
+        </Card>
+      )}
+
       <Card>
-        <CardHeader><CardTitle>Status Komputer</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle>Status Komputer</CardTitle>
+        </CardHeader>
         <CardContent>
-          {!computers || computers.length === 0 ? (
+          {computers.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground">
               <Computer className="h-12 w-12 mx-auto mb-4 opacity-20" />
               <p>Tidak ada komputer tersedia.</p>
+              <p className="text-xs mt-2">Total hasil query: {computers.length}</p>
             </div>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {computers.map((comp: any) => (
-                <div key={comp.id} className="border rounded-lg p-4 space-y-3">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <p className="font-semibold text-lg">{comp.name}</p>
-                      <p className="text-sm text-muted-foreground">{comp.code}</p>
+            <div className="space-y-4">
+              <p className="text-sm text-muted-foreground">
+                Ditemukan {computers.length} komputer
+              </p>
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {computers.map((comp) => (
+                  <div key={comp.id} className="border rounded-lg p-4 space-y-3">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <p className="font-semibold text-lg">{comp.name}</p>
+                        <p className="text-sm text-muted-foreground">{comp.code}</p>
+                      </div>
+                      <Badge className={statusColors[comp.status] || 'bg-gray-100'}>
+                        {comp.status}
+                      </Badge>
                     </div>
-                    <Badge className={statusColors[comp.status]}>{comp.status}</Badge>
-                  </div>
 
-                  <div className="pt-2 border-t text-sm text-muted-foreground">
-                    Siap digunakan
-                  </div>
+                    <div className="pt-2 border-t text-sm text-muted-foreground">
+                      Siap digunakan
+                    </div>
 
-                  <div className="text-sm">
-                    <span className="text-muted-foreground">Tarif:</span>{' '}
-                    <span className="font-medium">Rp {Number(comp.hourly_rate).toLocaleString('id-ID')}/jam</span>
+                    <div className="text-sm">
+                      <span className="text-muted-foreground">Tarif:</span>{' '}
+                      <span className="font-medium">
+                        Rp {Number(comp.hourly_rate).toLocaleString('id-ID')}/jam
+                      </span>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           )}
         </CardContent>
