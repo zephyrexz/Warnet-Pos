@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Monitor, Play, Square, Clock } from "lucide-react"
 import { startSession, endSession, calculateBillingAmount, getActiveSessionByComputerId } from '@/lib/actions/billing'
+import { endComputerSession } from '@/lib/actions/end-session'
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
 import {
@@ -73,40 +74,25 @@ export default function BillingClient({
   }
 
   const handleEndClick = async (computer: Computer) => {
+    setSelectedComputer(computer)
+    setLoading(true)
+    
     try {
-      setSelectedComputer(computer)
-      setLoading(true)
+      const result = await endComputerSession(computer.id)
       
-      console.log('Fetching active session for computer:', computer.id)
-      
-      // Fetch active session
-      const session = await getActiveSessionByComputerId(computer.id)
-      
-      console.log('Active session:', session)
-      
-      if (!session) {
-        toast.error('Tidak ada sesi aktif untuk komputer ini')
+      if (!result.success) {
+        toast.error(result.error || 'Terjadi kesalahan')
         setLoading(false)
         return
       }
 
-      console.log('Calculating billing for session:', session.id)
-      
-      // Calculate billing amount
-      const amount = await calculateBillingAmount(session.id)
-      
-      console.log('Billing amount:', amount)
-      
-      setBillingAmount({ ...amount, sessionId: session.id })
+      // Show billing in dialog
+      setBillingAmount(result.billing)
       setOpenEnd(true)
+      setLoading(false)
     } catch (error: any) {
-      console.error('End click error details:', {
-        message: error.message,
-        stack: error.stack,
-        error
-      })
-      toast.error(error.message || 'Terjadi kesalahan')
-    } finally {
+      console.error('End session error:', error)
+      toast.error('Terjadi kesalahan')
       setLoading(false)
     }
   }
@@ -139,21 +125,13 @@ export default function BillingClient({
   }
 
   const handleEndSession = async () => {
-    if (!selectedComputer || !billingAmount?.sessionId) return
-
-    setLoading(true)
-
-    try {
-      await endSession(billingAmount.sessionId)
-      toast.success('Sesi berhasil diakhiri')
-      setOpenEnd(false)
-      setBillingAmount(null)
-      router.refresh()
-    } catch (error: any) {
-      toast.error(error.message || 'Terjadi kesalahan')
-    } finally {
-      setLoading(false)
-    }
+    if (!selectedComputer) return
+    
+    // Session already ended by handleEndClick, just close dialog and refresh
+    setOpenEnd(false)
+    setBillingAmount(null)
+    toast.success('Sesi berhasil diakhiri')
+    router.refresh()
   }
 
   const formatDuration = (minutes: number) => {
